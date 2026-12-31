@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.app/
+*.zip
+.DS_Store
+.env*
+*.log
+*.backup
+*.bak
+*.node
+native/perches
+assets/helpers/winlist
+assets/icons/
+.private-review/

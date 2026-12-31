@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>夜鹭桌宠 · 动画工坊</title>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #eef1f6; color: #1c2230; overflow: hidden; }
+    #wrap { display: flex; flex-direction: column; height: 100%; }
+    #row { display: flex; flex: 1 1 auto; min-height: 0; }
+    #stageBox { position: relative; flex: 1 1 auto; min-height: 200px; background: linear-gradient(#dbe8f7 0%, #eef4fb 58%, #cfe0c4 58%, #b9d3a8 100%); }
+    #tuner { flex: 0 0 236px; overflow-y: auto; background: #fff; border-left: 2px solid #d5dbe6; padding: 8px 10px 10px; font-size: 12px; }
+    .t-head { font-weight: 700; font-size: 13px; margin-bottom: 6px; color: #1c2230; }
+    .t-head span { font-weight: 500; color: #6b7688; font-size: 11px; margin-left: 4px; }
+    .t-row { display: flex; align-items: center; gap: 5px; margin: 4px 0; }
+    .t-name { width: 78px; flex: 0 0 auto; color: #3a4456; }
+    .t-row input[type=range] { flex: 1 1 auto; min-width: 0; }
+    .t-val { width: 40px; text-align: right; color: #1c2230; font-variant-numeric: tabular-nums; }
+    .t-btns { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+    .t-btns button { padding: 3px 7px; font-size: 11px; border-radius: 7px; }
+    #t-tip { margin-top: 6px; color: #8791a3; font-size: 11px; line-height: 1.4; }
+    .t-num { width: 46px; flex: 0 0 auto; font-size: 11px; padding: 1px 3px; border: 1.5px solid #c8d0dd; border-radius: 5px; text-align: right; }
+    .t-json { margin-top: 8px; font-size: 11px; color: #6b7688; }
+    .t-json textarea { width: 100%; height: 92px; margin-top: 4px; font: 11px/1.35 ui-monospace, Menlo, monospace; border: 1.5px solid #c8d0dd; border-radius: 6px; padding: 4px 5px; box-sizing: border-box; resize: vertical; }
+    .t-json button { margin-top: 4px; padding: 2px 8px; font-size: 11px; border-radius: 7px; }
+    #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #info { position: absolute; left: 14px; top: 12px; padding: 6px 10px; background: rgba(20,23,28,.82); color: #fff; border-radius: 10px; font-size: 13px; line-height: 1.5; pointer-events: none; }
+    #info b { color: #ffd479; }
+    #controls { padding: 9px 14px; background:white; border-top:1px solid #c9d1df; font-size:12px; }
+    .bar { display:flex; gap:6px; align-items:center; min-height:32px; white-space:nowrap; }
+    .bar label { display:flex; align-items:center; gap:3px; }
+    button,select { font:inherit; padding:4px 8px; border-radius:6px; border:1px solid #bac7d7; background:white; color:#24334b; cursor:pointer; }
+    button:enabled:hover { background:#fff3cf; color:#192e49; }
+    button.on,#sk-add { background:#203652; color:#ffdb89; }
+    button:disabled { opacity:.42; cursor:default; }
+    #actions { width:184px; } #sp { width:84px; } #spv { width:40px; }
+    #sk-tv { font-variant-numeric:tabular-nums; margin-left:auto; }
+    #sk-keys { position:relative; margin:4px 10px; height:40px; background:linear-gradient(#d5dfeb 1px,transparent 1px) center/100% 2px no-repeat, repeating-linear-gradient(to right,#ccd5df 0 1px,transparent 1px 5%) top/100% 6px no-repeat,#eff4fa; touch-action:none; cursor:crosshair; user-select:none; }
+    #sk-keys button { position:absolute; top:20px; transform:translate(-50%,-50%) rotate(45deg); width:13px; height:13px; border:1px solid white; border-radius:2px; background:#307b83; padding:0; cursor:ew-resize; }
+    #sk-keys button.on { background:#ff9d35; z-index:2; }
+    #needle { position:absolute; top:0; bottom:0; width:2px; background:#e26332; pointer-events:none; }
+    #needle:before { content:""; position:absolute; left:-4px; border:5px solid transparent; border-top-color:#e26332; }
+    #status { color:#506889; margin-left:auto; } #stage { touch-action:none; }
+    #tuner { min-height:0; } #stageBox { min-width:0; }
+    @media(max-width:730px){ .bar{gap:3px; flex-wrap:wrap} #status{display:none} #actions{width:140px} }
+    aside{width:188px;flex:none;background:#192435;color:#e8edf7;display:flex;flex-direction:column;font-size:13px}
+    header{display:flex;align-items:center;gap:9px;font-weight:650;font-size:16px;padding:13px 12px 9px}
+    #search{margin:2px 12px 12px;border:1px solid #415066;border-radius:6px;background:#253349;color:white;padding:7px 9px}
+    #search::placeholder{color:#adbbce}
+    nav{overflow:auto;flex:1;padding:0 8px 16px}
+    nav button[hidden]{display:none} nav[data-empty=true]::after{content:"没有匹配的动作";color:#bac8db;padding:8px}
+    nav summary{cursor:pointer;padding:9px 5px;color:#a3b4cb;font-size:12px;user-select:none}
+    nav button{display:block;width:100%;background:transparent;color:#e1e9f3;text-align:left;border:0;padding:6px 6px 6px 19px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+    nav button[aria-current=true]{color:#ffe19f;background:#374b66;box-shadow:inset 3px 0 #fac66c}
+    #zoomBox{position:absolute;z-index:1;right:12px;top:14px;font-size:12px;color:#43546c}
+    #zoomBox select{background:#ffffffbb}
+    #stageBox{background-color:#e2eaf2;background-image:linear-gradient(#879eb326 1px,transparent 1px),linear-gradient(90deg,#879eb326 1px,transparent 1px);background-size:24px 24px}
+    #stageBox:before{position:absolute;content:"";bottom:63px;width:100%;border-top:1px solid #91a7ba}
+    #tuner{padding:14px;flex-basis:248px}
+    .t-row{margin:6px 0}
+    input{accent-color:#357978}
+    #controls{background:#f8fafd}
+    #info{max-width:calc(100% - 160px);font-size:12px}
+    #sk-keys{border:1px solid #d5dfeb;border-radius:4px}
+    @media(max-width:980px){aside{width:154px} #tuner{flex-basis:225px} #status{display:none}}
+    #create{margin:0 12px 10px;background:#ffcf82;border:none;padding:8px;font-weight:650}
+    #studioTools{display:flex;gap:5px;align-items:center;padding:7px 10px;background:#f7fafc;border-bottom:1px solid #d6e0eb;font-size:12px}
+    #studioTools button{white-space:nowrap}
+    #projectName{font-weight:650;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #saveState{font-size:11px;color:#44665b;white-space:nowrap}
+    #modelPanel{margin:8px 0;padding:8px;background:#eff5f8;border-radius:6px}
+    #modelPanel summary{cursor:pointer;font-weight:600}
+    #modelPanel label{display:grid;grid-template-columns:62px 1fr 24px;gap:5px;align-items:center;margin:9px 0}
+    #modelPanel input{width:100%}
+    dialog{border:none;border-radius:12px;box-shadow:0 18px 55px #18263c38;width:310px;padding:22px;color:#1d3148}
+    dialog::backdrop{background:#0f203865}
+    dialog input,dialog select{box-sizing:border-box;width:100%;margin:8px 0 15px;padding:8px;border-radius:6px;border:1px solid #b9c7d7}
+    dialog label{display:block;font-size:13px}
+    dialog footer{text-align:right}
+    #confirmName,#audition{background:#246962;color:white}
+    #lanes{max-height:112px;overflow:auto;margin:2px 10px;font-size:11px}
+    .lane{display:flex;align-items:center;height:22px;border-bottom:1px solid #e3e9f0}
+    .lane span{width:78px;color:#516579}
+    .lane div{position:relative;flex:1;height:100%;margin:0 8px;background:linear-gradient(90deg,transparent var(--time),#ee9962 var(--time) calc(var(--time) + 1px),transparent 0),repeating-linear-gradient(90deg,#dce4ec 0 1px,transparent 1px 5%)}
+    .lane button{position:absolute;top:6px;width:10px;height:10px;border:0;border-radius:2px;background:#287970;transform:translateX(-50%) rotate(45deg);padding:0;cursor:ew-resize}
+    .lane button:hover{background:#ff9d35}
+    #laneHelp{font-size:11px;color:#516579;margin:2px 10px}
+    #studioTools [hidden], [hidden]{display:none!important}
+    @media(max-width:1030px){#studioTools{flex-wrap:wrap} #status{display:none} .bar{flex-wrap:wrap}}
+    #studioTools{flex-wrap:wrap}
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="studioTools">
+      <span id="projectName"></span><span id="saveState"></span>
+      <button id="settings">设置</button>
+      <button id="duplicate">另存为动作</button><button id="rename">改名</button>
+      <button id="removeClip">删除动作</button><button id="audition">桌宠试播</button>
+    </div>
+    <div id="row">
+      <aside><header><img src="../../assets/icons/icon.png" width="32">动画工坊</header>
+        <button id="create">＋ 新建动作</button>
+        <input id="search" type="search" placeholder="搜索动作" aria-label="搜索动作">
+        <nav id="library"></nav></aside>
+      <div id="stageBox">
+        <label id="zoomBox">画布 <select id="zoom"><option>75%</option><option>100%</option><option selected>125%</option><option>150%</option><option>175%</option><option>200%</option></select></label>
+        <canvas id="stage"></canvas>
+        <div id="info"></div>
+      </div>
+      <div id="tuner">
+        <details id="modelPanel"><summary>模型设置 · 全部侧面动作</summary>
+          <div id="modelFields"></div><button id="modelReset">恢复原型</button>
+        </details>
+        <div class="t-head">姿态参数 <span id="t-for"></span></div>
+        <label><input id="soundSync" type="checkbox">同步音效</label>
+        <div style="display:flex;gap:6px;margin:6px 0"><select aria-label="音效" id="voices" style="flex:1"></select><button id="listen">▷ 试听</button></div>
+        <div id="t-list"></div>
+        <details class="t-json" id="t-jsondet">
+          <summary>编辑 JSON（当前帧 / 整段）</summary>
+          <textarea id="t-json" spellcheck="false"></textarea>
+          <button id="t-apply">应用</button>
+        </details>
+        <div class="t-btns">
+          <button id="t-reset">重置本动作</button>
+          <button id="t-resetall">全部重置</button>
+          <button id="t-copy">复制 JSON</button>
+        </div>
+        <div id="t-tip">上身幅度控制整段。点「骨骼」拖关节。实心点调近翼，蓝色虚线调远翼。按住 Option 选重叠点。时间轴控制预览和关键帧时长，桌宠行为仍按原计划结束。</div>
+      </div>
+    </div>
+        <div id="controls">
+      <div class="bar">
+        <select id="actions" aria-label="选择动作"></select><button id="restart">重播</button>
+        <button id="mirror" title="镜像查看侧面，保留同一个动作">朝左 ⇄</button><button id="sk-toggle">骨骼</button><label><input id="onion" type="checkbox">洋葱皮</label>
+        <label><input id="lp" type="checkbox" checked>循环</label>
+        <input id="sp" aria-label="速度" type="range" min="0.25" max="2" step="0.05" value="1"><span id="spv">1.00×</span>
+        <button id="undo" title="⌘/Ctrl Z">撤销</button><button id="redo" title="⌘/Ctrl Shift Z">重做</button>
+      </div>
+      <div class="bar">
+        <button id="prev-key" title="上一关键帧">◆‹</button><button id="prev" title="上一帧 ←">−1 帧</button>
+        <button id="sk-play" title="空格">暂停</button><button id="next" title="下一帧 →">+1 帧</button><button id="next-key" title="下一关键帧">›◆</button>
+        <select id="fps" aria-label="逐帧速率"><option>12</option><option selected>24</option><option>30</option><option>60</option></select> fps
+        <span id="sk-tv"></span>
+      </div>
+      <div id="sk-keys" title="拖动定位 · 双击插帧 · 拖动菱形改时间"><i id="needle"></i></div>
+      <div id="laneHelp" hidden>部位轨道 · 拖动菱形单独改时，右键移除此部位的帧</div><div id="lanes" hidden></div>
+      <div class="bar"><button id="sk-add" title="K">＋关键帧</button><button id="copy">复制</button><button id="paste">粘贴</button><button id="delete">删帧</button><button id="sk-clear">清空帧</button><select id="ease" aria-label="当前帧至下帧插值"><option value="linear">线性</option><option value="smooth">缓入缓出</option><option value="in">缓入</option><option value="out">缓出</option><option value="hold">保持</option></select><span id="status" role="status"></span></div>
+    </div>
+
+  </div>
+  <dialog id="gapDialog" aria-labelledby="gapTitle"><form id="gapForm">
+    <strong id="gapTitle">桌宠设置</strong>
+    <label>自主动作间隔（秒）<input id="gapSeconds" type="number" min="0" max="300" step="1" required></label>
+    <p style="font-size:13px;line-height:1.6">每次动作结束后，夜鹭会先休息再自行选择下一个动作。默认 12 秒，可填 0–300 秒。填 0 恢复原频率。手动互动仍然即时响应。</p>
+    <div id="gapError" role="alert"></div>
+    <footer><button type="button" id="gapCancel">取消</button> <button id="gapSave">保存</button></footer>
+  </form></dialog>
+  <dialog id="clipDialog"><form id="clipForm">
+    <strong id="dialogTitle"></strong><p></p>
+    <label>动作名称<input id="clipName" required maxlength="32" autocomplete="off"></label>
+    <label id="templateLabel">起点<select id="template"><option value="blank">空白姿势</option><option value="greet">示例 · 探头问好</option></select></label>
+    <footer><button type="button" id="cancelName">取消</button> <button id="confirmName">确定</button></footer>
+  </form></dialog>
+  <script src="../core/util.js"></script>
+  <script src="../core/leap.js"></script>
+  <script src="../core/hunting.js"></script>
+  <script src="../data/species.js"></script>
+  <script src="../data/states.js"></script>
+  <script src="mimic.js"></script>
+  <script src="heron-audio.js"></script>
+  <script src="heron-art.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

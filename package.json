@@ -1,0 +1,21 @@
+{
+  "name": "night-heron-pet",
+  "version": "0.2.2",
+  "private": true,
+  "description": "夜鹭（夜师傅）桌面宠物 — 可扩展的行为/需求/捕食框架原型",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron src/main.cjs",
+    "preview": "PREVIEW_ONLY=1 electron src/main.cjs",
+    "test": "node --test test/*.test.js",
+    "build:studio": "python3 tools/package-studio.py"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  },
+  "dependencies": {
+    "active-win": "^8.2.1"
+  },
+  "productName": "夜鹭桌宠",
+  "license": "MIT"
+}
